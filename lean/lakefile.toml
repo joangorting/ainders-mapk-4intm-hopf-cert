@@ -1,0 +1,10 @@
+name = "MapkHopfCert"
+version = "1.0.0"
+defaultTargets = ["MapkHopfCert"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "MapkHopfCert"

@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\setcounter{MaxMatrixCols}{12}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\atilde}{\tilde{a}_6}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\title{\textbf{Machine-Checked Exact-Integer and Lean~4 Certification of Absence of Hopf Bifurcations in the Four-Intermediate Dual Phosphorylation Network}}
+\author{Anders Houlberg\thanks{Ainders Math Lab, Copenhagen, Denmark. ORCID: \href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957}. Email: \texttt{anders@ainders.dk}.}}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the canonical 12-reaction reversible four-intermediate sequential distributive dual phosphorylation network (Network~(1) of Feliu and Kaihnsa, \emph{Studies in Applied Mathematics}, 157(3):e70268, 2026; \texttt{arXiv:2405.16179}), Vassena (\texttt{arXiv:2608.27081}, Aug./Sep.\ 2026) proved that Hopf bifurcations occur under parameter-rich kinetics whereas no nonzero purely imaginary eigenvalues---hence no Hopf bifurcations---occur under strictly positive mass-action rates $\kappa_1,\dots,\kappa_{12}>0$ (Theorem~5.8), establishing $\Delta_1,\dots,\Delta_4>0$, $\mathcal{T}>0$, and $\Delta_5>0$ on $\mathfrak{c}_6>0$ (Lemma~4.4, Lemma~5.7, and Propositions~4.2, 5.4, and~5.6) using ratio variables and an AI-assisted positivity certificate checked via exact integer arithmetic stored in MATLAB doubles with runtime range checks. We present an independent, open-source (MIT), zero-float exact-integer and pure Lean~4.36.0 machine-checked certification in convex flux coordinates for Network~(1) and simultaneously all $2^4 = 16$ reversibility subnetworks (down to the 8-reaction irreversible core $\mathcal{N}_4$).
+
+In Clarke's convex flux coordinates $(h,\ell) \in \R_{>0}^9 \times (\R_{>0}^2 \times \R_{\ge 0}^4)$, we certify four results directly without ratio variables:
+(i)~the exact factorization $a_6(h,\ell) = \ell_1\ell_2(\ell_1+\ell_3)(\ell_2+\ell_4)(\ell_2+\ell_5)(\ell_1+\ell_6)\,\atilde(h)$ with a 25-monomial $\atilde(h)$ independent of $\ell$ (checked against an embedded 25-term table in C++17 and via live parsing of Lean's \texttt{def a6Tilde} in Python);
+(ii)~independent machine-checked global coefficientwise positivity (zero negative terms) of $a_1,\dots,a_4$ and $H_2$ ($2{,}050$ terms), $H_3$ ($196{,}405$), $H_4$ ($11{,}753{,}259$, recovering the $H_1,\dots,H_4$ positivity statement of Feliu and Kaihnsa), and the cofactor $K_4$ ($5{,}692{,}814$), plus cone-wise $a_5 > 0$ on $\atilde(h) \ge 0$;
+(iii)~a four-cone direct boundary certification modulo the kinase--phosphatase involution $\sigma$ proving strict positivity $\det(H_5) > 0$ on the closed region $\atilde(h) \ge 0$ (including the singular locus $a_6 = 0$) across all $6{,}348$ flux slices ($322{,}804{,}090$ raw monomials, $670{,}974$ negative), via Positivstellensatz identities $D^{k_L}\det(H_5)'[L] = R_L + Q_L\atilde$ with multiplier exponent $k_L \le 2$ (quartic multipliers $D_2, D_4$, total species degree at most $23$) and $2{,}658$ nonnegative integer AM--GM trinomials ($4a_e b_e \ge c_e^2$; $2{,}068$ strict, $590$ equalities) touching $64$ Cone-3 boundary slices with zero double-counting and zero $\mathcal{N}_4$ overlap; and
+(iv)~the degree-6 purely imaginary factorization $\det(H_4) = b_4\det(H_3)$, $K_4 = b_3\det(H_3)$, $\det(H_5) = 0$, forcing $a_6 = \omega^2 b_4 > 0$.
+Thus \emph{no positive steady state of Network~(1) or any of its $16$ reversibility subnetworks admits any nonzero purely imaginary eigenvalue pair $\pm i\omega$}, precluding simple Hopf, zero-Hopf/fold-Hopf, non-transversal subnetwork crossings, and Hopf destabilization of any Hurwitz-stable steady state.
+
+All $38$ structural, covering, symmetry, AM--GM, Positivstellensatz, Hurwitz, and conditional bridge theorems are mechanized over linearly ordered fields in pure zero-Mathlib Lean~4.36.0 and checked by three proof kernels across four runs (\texttt{lake}, \texttt{leanchecker}, \texttt{nanoda\_\allowbreak bin}, \texttt{con-ron}). All $25{,}392$ cone-slice certificates, raw $\det(H_5)$ monomial counts, and global $H_2,\dots,K_4$ positivity are certified by a zero-float 128-bit integer C++17 verifier (full $25{,}392$-slice sweep under \texttt{-O3}; fast mode under both \texttt{-O3} and ASan/UBSan), cross-checked in pure Python across live-parsed Lean \texttt{a6Tilde}, $25$ exact rational $9\times 9$ Jacobian Faddeev--LeVerrier points, 3-prime 61-bit modular evaluation cross-checks (raw + four cones), all $2{,}658$ integer AM--GM certificates, and $184/25{,}392$ exact rational $\det(H_5)$ slices. Global non-Hopf limit cycles lie outside local Jacobian analysis.
+\end{abstract}
+
+\section{Introduction, Prior Art, and Exact Scope}\label{sec:intro}
+
+Dual-site protein phosphorylation catalyzed by a single kinase~$K$ and single phosphatase~$F$ is a foundational signaling module in cellular regulation, notably in the mitogen-activated protein kinase (MAPK) cascade~\cite{Markevich2004,WangSontag2008,Feinberg2019}. Under mass-action kinetics, the full reversible sequential and distributive dual phosphorylation network with all four enzyme--substrate intermediate complexes is given by Network~(1) of Feliu and Kaihnsa~\cite{FeliuKaihnsa2026}:
+\begin{equation}\label{eq:network1}
+\begin{aligned}
+  S_0 + K &\rightleftharpoons KS_0 \longrightarrow S_1 + K \rightleftharpoons KS_1 \longrightarrow S_2 + K, \\
+  S_2 + F &\rightleftharpoons FS_2 \longrightarrow S_1 + F \rightleftharpoons FS_1 \longrightarrow S_0 + F.
+\end{aligned}
+\end{equation}
+Here $S_0, S_1, S_2$ denote the unphosphorylated, monophosphorylated, and doubly phosphorylated substrate states, and $KS_0, KS_1, FS_2, FS_1$ are the four intermediate protein complexes. Network~\eqref{eq:network1} exhibits multistationarity with up to three positive steady states and provable bistability (two asymptotically stable steady states)~\cite{Markevich2004,WangSontag2008,HellRendall2015,FKWY2022}. By contrast, when phosphorylation is processive while dephosphorylation remains distributive, the resulting mixed-mechanism network has a unique steady state and undergoes sustained oscillations via Hopf bifurcations~\cite{SuwanmajoKrishnan2015,CMS2019}.
+
+\subsection{Relation to Prior Work}\label{sec:prior-art}
+
+The question of whether the distributive mass-action network~\eqref{eq:network1} admits Hopf bifurcations has been intensively studied in chemical reaction network theory~\cite{Errami2015,CFM2020,FeliuKaihnsa2026,Vassena2026}. Using Clarke's convex parameters~\cite{Clarke1980} and Liu's Hurwitz-determinant criterion~\cite{Liu1994,ElKahouiWeber2000}, Conradi, Feliu, and Mincheva~\cite{CFM2020} proved that all irreversible subnetworks obtained by removing two of the four intermediates do not admit Hopf bifurcations, and introduced linear shift substitutions of the form $h_i = h_j + v_i$ in this research program (\cite{CFM2020}, p.~507). Feliu and Kaihnsa~\cite{FeliuKaihnsa2026} introduced a motif-reduction theorem preserving the absence of Hopf bifurcations and ruled out Hopf bifurcations for both three-intermediate networks $\mathcal{G}_1$ and $\mathcal{G}_2$ (and their irreversible variants); in their introduction (\texttt{arXiv:2405.16179}, p.~2) they stated that $\det(H_1)>0,\dots,\det(H_4)>0$ hold for Network~\eqref{eq:network1} as these polynomials have only positive coefficients, and in Section~4 they applied the linear shift substitutions $h_i = h_j + v_i$ (including the region $KS_0 \ge K, FS_2 \ge F$ matching Cone~1a below) as well as setting reverse flux parameters $\ell = 0$ to the three-intermediate reductions, while noting that for direct symbolic analysis of Network~\eqref{eq:network1} the computational cost is prohibitive. In our computation, $\det(H_5)$ expands to $322{,}804{,}090$ raw monomials ($670{,}974$ negative, rising to $431.8\text{--}715.8$~million in shifted cone coordinates), and direct rational substitution for a single variable from $a_6 = 0$ induces substantial algebraic blow-up and sub-case splitting.
+
+In August--September 2026, Nicola Vassena~\cite{Vassena2026} settled the Hopf bifurcation question for the 12-reaction reversible network~\eqref{eq:network1} with strictly positive mass-action rates $\kappa_1,\dots,\kappa_{12}>0$: he showed that Hopf bifurcations can occur under general parameter-rich kinetics (such as Michaelis--Menten or generalized mass action) from an unstable steady state, whereas under strictly positive mass-action kinetics the Jacobian does not possess nonzero purely imaginary eigenvalues and the system has no capacity for Hopf bifurcation (Theorem~5.8 of~\cite{Vassena2026}). Using ratio variables between partial derivatives of reaction rates sharing a reactant, Vassena proved strict positivity of $\Delta_1,\Delta_2,\Delta_3>0$ (Proposition~4.2, with all-positive expansions of $\Delta_2,\Delta_3$ in $16$ free parameters), strict positivity of the auxiliary Hurwitz-type polynomial $\widetilde{\mathcal{T}}^* > 0$ and consequently $\mathcal{T} > 0$ (Proposition~5.4), $\Delta_4>0$ (Proposition~5.6), the necessary condition $\mathfrak{c}_6>0$ at any purely imaginary eigenvalue pair (Lemma~5.7), and strict positivity $\Delta_5 > 0$ whenever $\mathfrak{c}_6 > 0$ (Lemma~4.4), with the AI-assisted positivity certificate for $\widetilde{\mathcal{T}}^*$ checked via exact integer arithmetic stored in MATLAB doubles with runtime range checks.
+
+\begin{remark}[Boundary corollary of Vassena's framework]\label{rem:vassena-boundary}
+Although Theorem~5.8 of~\cite{Vassena2026} is stated for strictly positive mass-action rates $\kappa_1,\dots,\kappa_{12}>0$ and Lemma~4.4 is stated for $\mathfrak{c}_6 > 0$, Vassena's equation~(4.11),
+\[
+  P_6\,\Delta_5 = (N_6 P_5 - N_5 P_6)\,\Delta_4 + \mathfrak{c}_6\,(\mathcal{T} + N_5 B_2^+),
+\]
+together with Propositions~4.2, 5.4, and~5.6 immediately implies $\Delta_5 > 0$ at $\mathfrak{c}_6 = 0$ as well (since the $\mathfrak{c}_6$ term vanishes while $P_6$, $N_6 P_5 - N_5 P_6$, and $\Delta_4$ are strictly positive). Furthermore, specializing Vassena's reduced Jacobian to the closed reverse-rate faces shows that $P_6$, $N_6 P_5 - N_5 P_6$, $\Delta_3$, and the cleared positive expansion in Proposition~5.6 retain strictly positive surviving terms on the fully irreversible face (and hence on every intermediate reverse-rate face), while continuity supplies nonnegativity of the remaining auxiliary polynomials; thus equation~(4.11) likewise yields $\Delta_5 > 0$ for $\mathfrak{c}_6 \ge 0$ across all closed reverse-rate faces. This corollary extends beyond the strictly positive rate scope explicitly stated in Theorem~5.8 of~\cite{Vassena2026}, and clarifies the precise relationship between Vassena's ratio-variable framework and our direct convex-flux boundary certificates below.
+\end{remark}
+
+\subsection{Contributions of This Release}\label{sec:contributions}
+
+This work provides an independent, open-source (MIT), zero-float exact-integer and pure Lean~4.36.0 machine-checked certification of the absence of purely imaginary eigenvalues in Network~\eqref{eq:network1} and all $2^4 = 16$ of its reversibility subnetworks obtained by deleting any subset of the four reverse unbinding reactions ($KS_0 \to S_0+K$, $KS_1 \to S_1+K$, $FS_2 \to S_2+F$, $FS_1 \to S_1+F$; deleting all four recovers the 8-reaction irreversible core $\mathcal{N}_4$). Building on the convex-parameter shift program of Conradi, Feliu, and Mincheva~\cite{CFM2020} (p.~507) and Feliu and Kaihnsa~\cite{FeliuKaihnsa2026} (p.~2 and Section~4), and complementing Vassena's ratio-variable proof~\cite{Vassena2026} (and Remark~\ref{rem:vassena-boundary}), this release contributes five specific artifacts and methodological advances:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Independent direct convex-flux construction without ratio variables:} Working directly in Clarke's convex flux coordinates $(h,\ell)$ modulo the exact kinase--phosphatase involution $\sigma$, we construct a four-cone Positivstellensatz certification with multiplier exponent $k_L \le 2$ (using quartic multipliers $D_2, D_4$, giving slice identities of total species degree at most $23$) paired with $2{,}658$ nonnegative integer AM--GM trinomials ($4a_e b_e \ge c_e^2$; $2{,}068$ strict, $590$ equalities) touching $64$ Cone-3 boundary slices with zero double-counting and zero $\mathcal{N}_4$ overlap.
+  \item \textbf{Explicit direct boundary certificates across all $16$ reversibility subnetworks and $a_6 \ge 0$:} Rather than relying on continuity from strictly positive rates, we directly certify nonnegativity of all $6{,}348$ flux slices in each of the four cones ($25{,}392$ slice certifications) together with strictly positive surviving $\mathcal{N}_4$ core slices on every closed cone face, explicitly establishing $\det(H_5)(h,\ell) > 0$ on the closed region $a_6 \ge 0$ (including the singular reduced-Jacobian locus $a_6 = 0$) and excluding all nonzero purely imaginary eigenvalue pairs simultaneously across all $2^4 = 16$ reversibility faces ($\ell_3,\dots,\ell_6 \ge 0$).
+  \item \textbf{Exact monomial and slice counts (including $K_4$ and raw $\det(H_5)$):} We provide an independent machine-checked certification of global coefficientwise positivity in $(h,\ell)$ for $a_1,\dots,a_4$ and $H_2, H_3, H_4$ ($11{,}753{,}259$ monomials for $H_4$, recovering the positivity statement of~\cite{FeliuKaihnsa2026}, p.~2) together with the Hurwitz cofactor $K_4$ ($5{,}692{,}814$ monomials) and exact $\mathcal{N}_4$ slice counts ($4, 7, 9, 10$), while computing the raw $\det(H_5)$ expansion and recording its exact monomial counts ($6{,}348$ slices, $322{,}804{,}090$ monomials, $670{,}974$ negative) in the full verifier receipt.
+  \item \textbf{Open-source (MIT) zero-float 128-bit integer arithmetic and multi-prime Jacobian evaluation cross-checks:} All polynomial certifications execute in standalone zero-float 128-bit integer C++17 arithmetic (avoiding floating-point double storage; full $25{,}392$-slice sweep under \texttt{-O3}, fast mode under both \texttt{-O3} and ASan/UBSan), backed by a pure-Python standard-library cross-checker that performs live parsing of Lean's \texttt{def a6Tilde}, $25$ exact rational Faddeev--LeVerrier Jacobian checks, 3-prime 61-bit modular evaluation cross-checks across raw coordinates and all four cones, all $2{,}658$ integer AM--GM certificates, and $184/25{,}392$ exact rational $\det(H_5)$ slices matched bit-for-bit against C++17.
+  \item \textbf{Three-kernel pure Lean~4.36.0 algebraic infrastructure:} All $38$ structural, covering, involution-conjugacy, AM--GM, Positivstellensatz, Hurwitz-factorization, and conditional bridge theorems are formalized over linearly ordered fields with zero Mathlib dependencies and checked by three independent proof kernels across four runs (\texttt{lake}, \texttt{leanchecker}, \texttt{nanoda\_bin}, \texttt{con-ron}).
+\end{enumerate}
+
+\subsection{Main Mathematical Results}
+
+\begin{theorem}[Main Theorem --- Global Absence of Purely Imaginary Eigenvalues]\label{thm:main}
+Let $J(h,\ell) = N\diag(E\ell)B^T\diag(h)$ be the mass-action steady-state Jacobian matrix of Network~\eqref{eq:network1} in convex parameters $(h,\ell) \in \R_{>0}^9 \times (\R_{>0}^2 \times \R_{\ge 0}^4)$, and let
+\[
+  p_{(h,\ell)}(z) = z^6 + a_1(h,\ell)z^5 + a_2(h,\ell)z^4 + a_3(h,\ell)z^3 + a_4(h,\ell)z^2 + a_5(h,\ell)z + a_6(h,\ell)
+\]
+be its reduced characteristic polynomial on the 6-dimensional stoichiometric compatibility class $\im(N)$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Theorem~1 (Exact Factorization of $a_6$).}
+  Identically in $\Z[h,\ell]$,
+  \begin{equation}\label{eq:a6-factor}
+    a_6(h,\ell) = \ell_1\ell_2(\ell_1+\ell_3)(\ell_2+\ell_4)(\ell_2+\ell_5)(\ell_1+\ell_6)\cdot\atilde(h),
+  \end{equation}
+  where $\atilde(h) \in \Z[h]$ is an explicit 25-monomial polynomial ($18$ positive, $7$ negative terms) independent of $\ell$. In particular, the flux factor $F(\ell) > 0$ strictly across all $16$ reversibility subnetworks, so $\operatorname{sign}(a_6(h,\ell)) = \operatorname{sign}(\atilde(h))$.
+  \item \textbf{Theorem~2 (Independent Machine-Checked Positivity of Lower Coefficients, $H_2,\dots,H_4$, and $K_4$).}
+  Independently certifying the global coefficientwise positivity of $H_1,\dots,H_4$ stated in~\cite{FeliuKaihnsa2026} (p.~2) with explicit monomial and $\mathcal{N}_4$ slice counts together with the cofactor $K_4$, the polynomials $a_1, a_2, a_3, a_4$, the Hurwitz minors $H_2$ ($2{,}050$ monomials), $H_3$ ($196{,}405$ monomials), $H_4$ ($11{,}753{,}259$ monomials), and $K_4$ ($5{,}692{,}814$ monomials) have \emph{zero negative monomials} globally in $\Z[h,\ell]$ and are strictly positive on $\R_{>0}^9 \times (\R_{>0}^2 \times \R_{\ge 0}^4)$. Moreover, whenever $\atilde(h) \ge 0$, $a_5(h,\ell) > 0$ strictly across all $16$ subnetworks.
+  \item \textbf{Theorem~3 (Exact Positivstellensatz + AM--GM Positivity of $\det(H_5)$).}
+  For every $(h,\ell) \in \R_{>0}^9 \times (\R_{>0}^2 \times \R_{\ge 0}^4)$ with $\atilde(h) \ge 0$,
+  \[
+    \det(H_5(h,\ell)) > 0 \quad \text{strictly}.
+  \]
+  \item \textbf{Theorem~4 (Absence of Purely Imaginary Eigenvalues and Hopf Bifurcations).}
+  For every $(h,\ell) \in \R_{>0}^9 \times (\R_{>0}^2 \times \R_{\ge 0}^4)$, $p_{(h,\ell)}(z)$ has \emph{no purely imaginary root pair} $\pm i\omega$ ($\omega \in \R\setminus\{0\}$). Consequently, neither Network~\eqref{eq:network1} nor any of its $16$ reversibility subnetworks admits a simple Hopf bifurcation, a zero-Hopf (fold-Hopf) bifurcation, an unstable-branch purely imaginary eigenvalue crossing, or any Hopf destabilization of a Hurwitz-stable steady state in $\R_{>0}^9$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Explicit Scope and Verification Boundary}\label{sec:scope}
+
+To maintain complete scientific rigor and transparency, we highlight three explicit boundaries:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Sign of $\det(H_5)$ when $a_6 < 0$.} Theorem~3 certifies $\det(H_5) > 0$ whenever $a_6 \ge 0$. When $a_6 < 0$ (at an already unstable steady state possessing at least one positive real eigenvalue), $\det(H_5)$ can change sign (rational sampling readily finds both $\det(H_5) > 0$ and $\det(H_5) < 0$ with $a_6 < 0$). Crucially, however, Lemma~\ref{lem:hurwitz-imag} (as well as Lemma~5.7 of~\cite{Vassena2026}) shows that any zero of $\det(H_5)$ with $a_6 \le 0$ \emph{cannot} arise from a purely imaginary eigenvalue pair $\pm i\omega$ (since $\det(H_3)>0$ and $\det(H_4)>0$ force $a_6 = \omega^2 b_4 > 0$ whenever $\pm i\omega$ is a root); it can only correspond to a pair $z, -z$ with $\operatorname{Re}(z)\neq 0$.
+  \item \textbf{Global non-Hopf periodic orbits.} Local Jacobian eigenvalue analysis precludes all bifurcations governed by nonzero purely imaginary eigenvalues of positive steady states (simple Hopf, zero-Hopf, and unstable-branch purely imaginary crossings), but does not by itself rule out global limit cycles not emanating from a local Hopf bifurcation (such as homoclinic, heteroclinic, or fold-of-cycles bifurcations).
+  \item \textbf{Separation of mechanized proof layers and verifier coverage.} Layer~1 (pure zero-Mathlib Lean~4.36.0) formally proves over linearly ordered fields all universal algebraic, covering, symmetry, AM--GM, Positivstellensatz soundness, Hurwitz-factorization, and conditional bridge theorems ($38$ named declarations checked by three independent proof kernels). Specifically, \texttt{theorem4\_global\_no\_pure\_imag\_eigenvalues} is a \emph{conditional bridge} parameterized by arbitrary coefficient functions $a_1,\dots,a_6$ under the explicit hypotheses of $\sigma$-invariance, the $a_6$ factorization, global $H_3,H_4>0$, and four-cone positivity of $H_5$ when $\atilde(h)\ge 0$; Lean mechanizes the Jacobian involution conjugacy $J(\sigma(h),\sigma(\ell)) = P_\sigma J(h,\ell) P_\sigma^{-1}$ but does not expand the characteristic polynomial of the $9\times 9$ Jacobian or the large finite polynomials internally. Layer~2 discharges those finite links and polynomial certifications: the primary standalone zero-float 128-bit integer C++17 verifier verifies exact term-by-term equality against an embedded 25-term \texttt{a6Tilde} table mirroring \texttt{NetworkSpec.lean}, certifies $100\%$ of global $H_2,H_3,H_4,K_4$ positivity, computes the raw $322{,}804{,}090$-monomial $\det(H_5)$ expansion and emits its monomial counts, and certifies $100\%$ of all $25{,}392$ cone-slice certificates ($6{,}348$ slices per cone; full $25{,}392$-slice sweep under \texttt{-O3}; fast mode under both \texttt{-O3} and ASan/UBSan), while the secondary pure-Python verifier performs live symbolic parsing of \texttt{def a6Tilde} directly from \texttt{lean/MapkHopfCert/NetworkSpec.lean} (matching C++17's canonical SHA-256 digest) and cross-checks $25$ exact rational $9\times 9$ Jacobian Faddeev--LeVerrier points, 3-prime 61-bit modular evaluation cross-checks across raw coordinates and all four cones, $100\%$ of the $2{,}658$ integer AM--GM certificates, exact $\mathcal{N}_4$ minor counts, and $184/25{,}392$ exact rational $\det(H_5)$ slices matched bit-for-bit against C++17.
+\end{enumerate}
+
+\section{Convex Parameterization and Exact Network Involution}\label{sec:convex}
+
+Order the $n = 9$ species as
+\[
+  (X_0,\dots,X_8) = (S_0, S_1, S_2, K, F, KS_0, KS_1, FS_2, FS_1),
+\]
+and the $r = 12$ reactions as the $8$ irreversible forward reactions
+\begin{align*}
+  r_0&: S_0+K\to KS_0, & r_1&: KS_0\to S_1+K, & r_2&: S_1+K\to KS_1, & r_3&: KS_1\to S_2+K,\\
+  r_4&: S_2+F\to FS_2, & r_5&: FS_2\to S_1+F, & r_6&: S_1+F\to FS_1, & r_7&: FS_1\to S_0+F,
+\end{align*}
+followed by the $4$ reversible unbinding reactions
+\[
+  r_8: KS_0\to S_0+K,\quad r_9: KS_1\to S_1+K,\quad r_{10}: FS_2\to S_2+F,\quad r_{11}: FS_1\to S_1+F.
+\]
+Let $N \in \Z^{9\times 12}$ be the stoichiometric matrix and $B \in \Z_{\ge 0}^{9\times 12}$ the reactant matrix. The three linear conservation laws $W N = 0$ correspond to total substrate $S_{\mathrm{tot}} = S_0+S_1+S_2+KS_0+KS_1+FS_2+FS_1$, total kinase $K_{\mathrm{tot}} = K+KS_0+KS_1$, and total phosphatase $F_{\mathrm{tot}} = F+FS_2+FS_1$ ($\rk(W) = 3$). Explicitly, setting $(Nv)_s = 0$ for the four intermediate complexes ($KS_0, KS_1, FS_2, FS_1$) yields $v_{2i} = v_{2i+1} + v_{8+i}$ ($0 \le i < 4$), and substituting into the $S_0$ and $S_2$ steady-state balances ($-v_0 + v_7 + v_8 = 0$ and $v_3 - v_4 + v_{10} = 0$) gives the six independent steady-state flux equations
+\begin{equation}\label{eq:flux-balance}
+  v_1 = v_7, \qquad v_3 = v_5, \qquad v_{2i} = v_{2i+1} + v_{8+i} \quad (0 \le i < 4),
+\end{equation}
+while the remaining three species balances ($S_1, K, F$) follow linearly from $WN = 0$. Hence $\rk(N) = s = 6$ and $\dim\ker(N) = 6$. The pointed steady-state flux cone $\ker(N)\cap\R_{\ge 0}^{12}$ is minimally and uniquely generated by the $m = 6$ columns of the extreme-ray matrix $E \in \{0,1\}^{12\times 6}$:
+\[
+  E^T = \begin{pmatrix}
+    1 & 1 & 0 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 0 & 0 \\
+    0 & 0 & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+    0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 \\
+    0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 \\
+    0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 1
+  \end{pmatrix}.
+\]
+Indeed, rows $\{1,3,8,9,10,11\}$ of $E$ form the $6\times 6$ identity matrix $I_6$ (so $\rk(E) = 6$), and by~\eqref{eq:flux-balance} the linear inverse projection $\ell = (v_1, v_3, v_8, v_9, v_{10}, v_{11}) \in \R_{\ge 0}^6$ is the unique nonnegative vector satisfying $v = E\ell$ for any $v \in \ker(N)\cap\R_{\ge 0}^{12}$. Thus $\ker(N)\cap\R_{\ge 0}^{12}$ is a simplicial $6$-cone whose six columns of $E$ are its exact minimal extreme rays. Here $\ell_1 = v_1, \ell_2 = v_3 > 0$ parameterize the two catalytic turnover cycles ($S_0\to KS_0\to S_1\to FS_1\to S_0$ and $S_1\to KS_1\to S_2\to FS_2\to S_1$), while $\ell_3,\ell_4,\ell_5,\ell_6 \ge 0$ parameterize the four reversible binding/unbinding pairs $(r_0,r_8)$, $(r_2,r_9)$, $(r_4,r_{10})$, and $(r_6,r_{11})$. For any steady state $x^* \in \R_{>0}^9$ and rate constants $\kappa$ with flux $v = \diag(\kappa)(x^*)^B = E\ell$, setting $h_i = 1/x^*_i > 0$ yields Clarke's convex-parameter Jacobian $J(h,\ell) = N\diag(E\ell)B^T\diag(h)$. Deleting any subset of the four reverse reactions $\{r_8,r_9,r_{10},r_{11}\}$ restricts the flux cone to the exact coordinate face obtained by setting the corresponding subset of $\{\ell_3,\ell_4,\ell_5,\ell_6\}$ to zero while keeping catalytic fluxes $\ell_1,\ell_2 > 0$; in particular, $(h,\ell) \in \R_{>0}^9 \times (\R_{>0}^2 \times \R_{\ge 0}^4)$ uniquely and exhaustively parameterizes all $2^4 = 16$ reversibility subnetworks, with $\ell_3=\ell_4=\ell_5=\ell_6=0$ giving the 8-reaction irreversible core $\mathcal{N}_4$.
+
+Network~\eqref{eq:network1} admits the exact order-2 kinase--phosphatase involution $\sigma = (\sigma_{\mathrm{sp}},\sigma_{\mathrm{rx}},\sigma_{\mathrm{ray}})$ swapping
+\begin{align*}
+  \sigma_{\mathrm{sp}} &: (S_0, S_1, S_2, K, F, KS_0, KS_1, FS_2, FS_1) \longleftrightarrow (S_2, S_1, S_0, F, K, FS_2, FS_1, KS_0, KS_1),\\
+  \sigma_{\mathrm{rx}} &: (r_0, r_1, r_2, r_3, r_8, r_9) \longleftrightarrow (r_4, r_5, r_6, r_7, r_{10}, r_{11}),\\
+  \sigma_{\mathrm{ray}} &: (\ell_1, \ell_3, \ell_6) \longleftrightarrow (\ell_2, \ell_5, \ell_4).
+\end{align*}
+
+\begin{proposition}[Exact Involution Conjugacy --- Mechanized in \texttt{NetworkSpec.\allowbreak lean}]\label{prop:involution}
+The matrices $(N,B,E,W)$ satisfy $NE = 0$, $WN = 0$, $E \ge 0$, and the exact equivariance identities $N_{\sigma_{\mathrm{sp}}(i),\sigma_{\mathrm{rx}}(j)} = N_{ij}$, $B_{\sigma_{\mathrm{sp}}(i),\sigma_{\mathrm{rx}}(j)} = B_{ij}$, and $E_{\sigma_{\mathrm{rx}}(j),\sigma_{\mathrm{ray}}(q)} = E_{jq}$. Consequently, over any linearly ordered field $\mathbb{K}$,
+\[
+  J(\sigma_h(h), \sigma_\ell(\ell))_{\sigma_{\mathrm{sp}}(i), \sigma_{\mathrm{sp}}(k)} = J(h,\ell)_{i,k}
+  \qquad \forall\, i,k \in \{0,\dots,8\},
+\]
+i.e.\ $J(\sigma_h(h),\sigma_\ell(\ell)) = P_\sigma J(h,\ell) P_\sigma^{-1}$. Thus $p_{(h,\ell)}(z)$, every coefficient $a_k(h,\ell)$, and every Hurwitz determinant $\det(H_i(h,\ell))$ are identically invariant under $\sigma$.
+\end{proposition}
+
+\section{Exact Degree-6 Hurwitz Factorization and Purely Imaginary Exclusion}\label{sec:hurwitz}
+
+For $p(z) = z^6 + a_1 z^5 + a_2 z^4 + a_3 z^3 + a_4 z^2 + a_5 z + a_6$, the leading Hurwitz determinants satisfy the exact recursive expansions:
+\begin{align*}
+  H_1 &= a_1, \qquad H_2 = a_1 a_2 - a_3, \qquad H_3 = a_3 H_2 - a_1(a_1 a_4 - a_5),\\
+  M_4 &= a_1(a_2^2 - a_4) - (a_3 a_2 - a_5), \qquad H_4 = a_4 H_3 - a_5 M_4 + a_6 a_1 H_2,\\
+  K_4 &= a_3 H_3 - a_5 a_1 H_2 + a_6 a_1^3, \qquad H_5 = a_5 H_4 - a_6 K_4.
+\end{align*}
+A purely imaginary root pair $\pm i\omega$ with $\omega \neq 0$ (equivalently $\mu = \omega^2 > 0$) satisfies the real and imaginary vanishing equations
+\[
+  -\mu^3 + a_2\mu^2 - a_4\mu + a_6 = 0, \qquad a_1\mu^2 - a_3\mu + a_5 = 0.
+\]
+Setting $b_1 = a_1$, $b_2 = a_2 - \mu$, $b_3 = a_3 - a_1\mu$, and $b_4 = a_4 - a_2\mu + \mu^2$ yields the exact polynomial factorization $p(z) = (z^2 + \mu)(z^4 + b_1 z^3 + b_2 z^2 + b_3 z + b_4)$ with $a_5 = b_3\mu$ and $a_6 = b_4\mu$.
+
+\begin{lemma}[Exact Degree-6 Purely-Imaginary Hurwitz Factorization --- \texttt{HurwitzHopf.lean}]\label{lem:hurwitz-imag}
+Over any commutative ring (and mechanized over linearly ordered fields $\mathbb{K}$ in \texttt{HurwitzHopf.\allowbreak lean}), if $a_1 = b_1$, $a_2 = b_2 + \mu$, $a_3 = b_3 + b_1\mu$, $a_4 = b_4 + b_2\mu$, $a_5 = b_3\mu$, and $a_6 = b_4\mu$, then letting $H_2^{(q)} = b_1 b_2 - b_3$ and $H_3^{(q)} = b_3 H_2^{(q)} - b_1^2 b_4$:
+\begin{align*}
+  H_2(p) &= H_2^{(q)}, & H_3(p) &= H_3^{(q)}, & M_4(p) &= b_2 H_2^{(q)} - b_1 b_4,\\
+  H_4(p) &= b_4 H_3(p), & K_4(p) &= b_3 H_3(p), & H_5(p) &= 0.
+\end{align*}
+\end{lemma}
+
+\begin{corollary}[Purely Imaginary \& Zero-Hopf Exclusion]\label{cor:no-imag}
+Over any linearly ordered field $\mathbb{K}$, if $H_3(p) > 0$, $H_4(p) > 0$, and $(a_6 > 0 \implies H_5(p) \neq 0)$, then $p$ admits \emph{no} $\mu > 0$ satisfying $-\mu^3 + a_2\mu^2 - a_4\mu + a_6 = 0$ and $a_1\mu^2 - a_3\mu + a_5 = 0$. Moreover, if $a_6 = 0$ and $H_5(p) \neq 0$, no such $\mu > 0$ exists.
+\end{corollary}
+\begin{proof}
+Given such $\mu > 0$, Lemma~\ref{lem:hurwitz-imag} gives $H_4(p) = b_4 H_3(p)$ and $H_5(p) = 0$. Since $H_4(p) > 0$ and $H_3(p) > 0$, we necessarily have $b_4 > 0$, hence $a_6 = b_4\mu > 0$. By hypothesis this implies $H_5(p) \neq 0$, contradicting $H_5(p) = 0$.
+\end{proof}
+
+Corollary~\ref{cor:no-imag} provides a self-contained, elementary, kernel-verified proof of Proposition~2.1 of~\cite{FeliuKaihnsa2026} for $s=6$ under the exact $\det(H_5)\neq 0$ hypothesis, requiring neither complex root-counting nor Routh--Hurwitz tableaux, and mirrors the $\mathfrak{c}_6 > 0$ necessity step of Lemma~5.7 of~\cite{Vassena2026}.
+
+\section{Theorems 1 and 2: Factorization of \texorpdfstring{$a_6$}{a6} and Lower Positivity}\label{sec:thm12}
+
+By the Cauchy--Binet formula for $J(h,\ell) = N\diag(E\ell)B^T\diag(h)$, each reduced characteristic polynomial coefficient $a_k(h,\ell) \in \Z[h,\ell]$ ($k=1,\dots,6$) is given by
+\begin{equation}\label{eq:cauchy-binet}
+  a_k(h,\ell) = (-1)^k \sum_{\substack{I \subset \{0,\dots,8\}\\ |I|=k}} \sum_{\substack{R \subset \{0,\dots,11\}\\ |R|=k}}
+    \det(N_{I,R})\det(B_{I,R}) \Big(\prod_{i\in I} h_i\Big)\Big(\prod_{j\in R} (E\ell)_j\Big).
+\end{equation}
+Direct exact integer Bareiss-determinant evaluation (cross-checked against exact rational Faddeev--LeVerrier characteristic polynomials of the $9\times 9$ Jacobian $J(h,\ell)$ at $25$ diverse rational points spanning all $16$ reversibility subnetworks, as well as 3-prime 61-bit modular evaluation cross-checks across raw coordinates and all four cones) proves Theorems~1 and~2:
+
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Theorem~1:} $a_6(h,\ell)$ has $400 = 16 \times 25$ monomials and factors identically as~\eqref{eq:a6-factor}, where the $25$-monomial concentration factor $\atilde(h)$ groups identically into $7$ boundary-nonnegative differences plus $11$ strictly positive monomials:
+  \begin{align*}
+    \atilde(h) &= S_1 S_2 KS_0 KS_1 FS_1 (FS_2 - F) + S_0 S_1 KS_1 FS_2 FS_1 (KS_0 - K) \\
+    &\quad + S_0 S_1 S_2 KS_1 FS_1 (FS_2 - F + KS_0 - K) \\
+    &\quad + S_1 S_2 K KS_1 FS_1 (FS_2 - F) + S_0 S_1 F KS_1 FS_1 (KS_0 - K) \\
+    &\quad + S_0 S_2 KS_1 FS_1 (KS_0 FS_2 - K F) \\
+    &\quad + 2 S_1 S_2 K KS_0 FS_2 FS_1 + 2 S_0 S_1 F KS_0 KS_1 FS_2 + S_0 S_2 KS_0 FS_2 (K FS_1 + F KS_1) \\
+    &\quad + (S_0 S_1 + S_0 S_2 + S_1 S_2) K F KS_0 FS_2 + S_0 S_1 S_2 KS_0 FS_2 (FS_1 + KS_1 + K + F).
+  \end{align*}
+  In Cone~1a ($KS_0 \ge K$, $FS_2 \ge F$), every difference above is nonnegative and the remaining $11$ terms are strictly positive, proving $\atilde(h) > 0$ strictly everywhere in Cone~1a (mechanized as \texttt{a6\_tilde\_cone1a\_pos} in \texttt{NetworkSpec.\allowbreak lean}).
+  \item \textbf{Theorem~2:} Table~\ref{tab:thm2} reports the exact monomial and flux-slice counts for $a_1,\dots,a_6$ and the Hurwitz minors $H_2, H_3, H_4, K_4$. All four lower coefficients $a_1,\dots,a_4$ and all four minors $H_2, H_3, H_4, K_4$ have \emph{zero negative monomials} globally and strictly positive $\mathcal{N}_4$ support ($\ell_3=\ell_4=\ell_5=\ell_6=0$, with exact $\mathcal{N}_4$ slice counts $H_2 = 4$, $H_3 = 7$, $H_4 = 9$, $K_4 = 10$ emitted in all three JSON receipts and cross-checked for exact equality by \texttt{verify\_all.sh}). Furthermore, $a_5$ ($32$ flux slices) has zero negative monomials directly in Cones~1a and~1b, and satisfies the Positivstellensatz identity $D(h)\,a_5[L](h) = R_L(h) + Q_L(h)\atilde(h)$ with multiplier exponent~$1$ ($R_L \ge 0$, $Q_L \ge 0$, with strictly positive surviving $\mathcal{N}_4$ remainders on every closed cone face) across all $32$ slices in Cones~2 and~3.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact monomial counts and sign structure of $a_1,\dots,a_6$ and Hurwitz minors $H_2, H_3, H_4, K_4$ for the full 12-reaction reversible network~\eqref{eq:network1}. All $\mathcal{N}_4$ slice counts are emitted in all three verifier receipts and cross-checked by \texttt{verify\_all.sh}.}
+\label{tab:thm2}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Polynomial & Slices & Monomials & Negative & $\mathcal{N}_4$ slices & Global sign on $\R_{>0}^9\times(\R_{>0}^2\times\R_{\ge 0}^4)$ \\
+\midrule
+$a_1$ & $6$ & $24$ & $0$ & $2$ & Strictly positive ($> 0$) \\
+$a_2$ & $17$ & $207$ & $0$ & $3$ & Strictly positive ($> 0$) \\
+$a_3$ & $32$ & $824$ & $0$ & $4$ & Strictly positive ($> 0$) \\
+$a_4$ & $40$ & $1{,}556$ & $0$ & $3$ & Strictly positive ($> 0$) \\
+$a_5$ & $32$ & $1{,}248$ & $16$ & $2$ & Strictly positive whenever $\atilde(h)\ge 0$ \\
+$a_6$ & $16$ & $400$ & $112$ & $1$ & $F(\ell)\,\atilde(h)$ with $F(\ell) > 0$ \\
+\midrule
+$H_2$ & $52$ & $2{,}050$ & $0$ & $4$ & Strictly positive ($> 0$) \\
+$H_3$ & $372$ & $196{,}405$ & $0$ & $7$ & Strictly positive ($> 0$) \\
+$H_4$ & $1{,}881$ & $11{,}753{,}259$ & $0$ & $9$ & Strictly positive ($> 0$) \\
+$K_4$ & $1{,}474$ & $5{,}692{,}814$ & $0$ & $10$ & Strictly positive ($> 0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Theorem 3: Four-Cone Positivstellensatz and AM--GM Proof}\label{sec:thm3}
+
+\subsection{Exact Four-Cone Partition Modulo Involution}
+
+By the mechanized covering and symmetry-reduction theorems (\texttt{four\_\allowbreak cones\_\allowbreak cover\_\allowbreak pos\_\allowbreak orthant} and \texttt{cone\_\allowbreak symmetry\_\allowbreak reduction} in \texttt{LinearConeCover.\allowbreak lean}), every concentration vector $h \in \R_{>0}^9$ lies, up to the network involution $\sigma$, in one of four linear cones:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Cone 1a ($\mathcal{C}_{1a}$):} $KS_0 \ge K,\; FS_2 \ge F$, parameterized by $KS_0 = K + v_5,\; FS_2 = F + v_7$ with $v_5, v_7 \ge 0$ (following the linear shift method of~\cite{CFM2020}, p.~507, and its application to three-intermediate reductions in Section~4 of~\cite{FeliuKaihnsa2026}).
+  \item \textbf{Cone 1b ($\mathcal{C}_{1b}$):} $K > KS_0,\; FS_2 \ge F,\; S_2 \ge S_0$, parameterized by $K = KS_0 + v_3,\; FS_2 = F + v_7,\; S_2 = S_0 + v_2$ with $v_3 > 0$ and $v_7, v_2 \ge 0$.
+  \item \textbf{Cone 2 ($\mathcal{C}_2$):} $K > KS_0,\; FS_2 \ge F,\; S_0 > S_2$, parameterized by $K = KS_0 + v_3,\; FS_2 = F + v_7,\; S_0 = S_2 + v_0$ with $v_3, v_0 > 0$ and $v_7 \ge 0$.
+  \item \textbf{Cone 3 ($\mathcal{C}_3$):} $K > KS_0,\; F > FS_2$, parameterized by $K = KS_0 + v_3,\; F = FS_2 + v_4$ with $v_3, v_4 > 0$.
+\end{itemize}
+The remaining two regions ($KS_0 \ge K, F > FS_2, S_0 \ge S_2$ and $KS_0 \ge K, F > FS_2, S_2 > S_0$) are the exact images $\sigma(\mathcal{C}_{1b})$ and $\sigma(\mathcal{C}_2)$. Notice that all nine shifted coordinates are strictly positive in $\mathcal{C}_3$, while only the explicitly marked difference coordinates ($v_5, v_7$ in $\mathcal{C}_{1a}$; $v_7, v_2$ in $\mathcal{C}_{1b}$; $v_7$ in $\mathcal{C}_2$) may vanish on closed cone faces. Individual flux-weighted terms $\det(H_5)[L](h)\ell^L$ can vanish on reverse-rate boundary faces where some $\ell_q = 0$ ($q\in\{3,4,5,6\}$); accordingly, strict positivity of $\det(H_5)(h,\ell)$ across the closed flux cone $\R_{>0}^2 \times \R_{\ge 0}^4$ is established by certifying nonnegativity of all $6{,}348$ slices together with the $10$ surviving $\mathcal{N}_4$ irreversible-core slices ($L_3=L_4=L_5=L_6=0$), each explicitly checked to retain strictly positive monomials with exponent~$0$ on every permitted boundary difference coordinate.
+
+\subsection{Positivstellensatz Engine with Multiplier Exponent \texorpdfstring{$k_L \le 2$}{k\_L <= 2}}
+
+In $\mathcal{C}_2$ and $\mathcal{C}_3$, $\det(H_5)$ decomposes as a sum over $6{,}348$ distinct non-empty flux monomials $\ell^L$ ($L \in \Z_{\ge 0}^6$ of total degree $15$):
+\[
+  \det(H_5)(h,\ell) = \sum_{L} \det(H_5)[L](h)\,\ell^L.
+\]
+By the Cauchy--Binet formula~\eqref{eq:cauchy-binet}, each coefficient $a_k$ is multiaffine in the unshifted coordinates $h_i$, so a $5\times 5$ Hurwitz determinant has individual degree at most~$5$ in any single unshifted species variable; eliminating a linear variable from $\atilde(h) = 0$ by rational substitution (as in~\cite{CFM2020} and Section~4.1 of~\cite{FeliuKaihnsa2026}) therefore clears denominator powers up to~$5$ and requires sub-case splitting to ensure numerator positivity. Instead, we exploit the structural factorization of the negative monomials of $\atilde(h)$ in each cone without solving for any single species variable:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item In $\mathcal{C}_2$, all $7$ negative monomials of $\atilde(h)$ are divisible by the core monomial $m_2 = v_3 \cdot KS_1$:
+  \[
+    \atilde(h) = P_2(h) - m_2\, D_2(h),
+  \]
+  where $P_2$ has $61$ positive coefficients and $D_2$ is a quartic polynomial with $7$ positive coefficients and a strictly positive sum throughout $\mathcal{C}_2$ (six of its seven terms are independent of $v_7$ and survive on the face $v_7 = 0$, while the single term $v_0 S_1 v_7 FS_1$ vanishes when $v_7 = 0$).
+  \item In $\mathcal{C}_3$, all $9$ negative monomials of $\atilde(h)$ are divisible by the core monomial $m_3 = KS_1 \cdot FS_1$:
+  \[
+    \atilde(h) = P_3(h) - m_3\, D_4(h),
+  \]
+  where $P_3$ has $26$ positive coefficients and $D_4$ is a quartic polynomial with $9$ strictly positive terms throughout $\mathcal{C}_3$ (where all nine shifted coordinates are strictly positive).
+\end{itemize}
+Given any slice polynomial $R^{(0)}(h) = \det(H_5)[L](h)$ whose negative terms are all divisible by the core monomial $m$, write $R^{(0)} = R^{(0)}_+ - m\, Q^{(1)}$ with $R^{(0)}_+ \ge 0$ and $Q^{(1)} \ge 0$. Multiplying by $D$ and subtracting $Q^{(1)}\atilde = Q^{(1)}(P - mD)$ cancels every negative monomial in a single step:
+\[
+  D\cdot R^{(0)} - Q^{(1)}\atilde = D R^{(0)}_+ - Q^{(1)} P =: R^{(1)}.
+\]
+Iterating at most $k_L \le 2$ steps yields the exact Positivstellensatz identity
+\begin{equation}\label{eq:psatz-id}
+  D(h)^{k_L}\,\det(H_5)[L](h) = R_L(h) + Q_L(h)\,\atilde(h),
+  \qquad R_L(h) \ge 0,\quad Q_L(h) \ge 0,
+\end{equation}
+where $Q_L(h) = \sum_{j=1}^{k_L} D(h)^{k_L - j} Q^{(j)}(h) \ge 0$. Here $k_L \le 2$ is the \emph{multiplier exponent}: since $D_2$ and $D_4$ are each quartic (total degree~$4$ in the species variables), $D^{k_L}$ has total species degree at most~$8$ and the slice identity~\eqref{eq:psatz-id} has total species degree at most $15 + 8 = 23$. By \texttt{psatz\_\allowbreak nonneg\_\allowbreak of\_\allowbreak identity} and \texttt{psatz\_\allowbreak pos\_\allowbreak of\_\allowbreak strict\_\allowbreak remainder} in \texttt{HurwitzHopf.lean}, $D(h) > 0$ and $\atilde(h) \ge 0$ immediately imply $\det(H_5)[L](h) \ge 0$ for every slice $L$ (and $\det(H_5)[L](h) > 0$ whenever $R_L(h) > 0$). Thus the aggregate certificate in $\mathcal{C}_2$---combining nonnegativity of all $6{,}348$ slices with the $10$ strictly positive surviving $\mathcal{N}_4$ slices---establishes $\det(H_5)(h,\ell) > 0$ throughout $\mathcal{C}_2$ cleanly without solving for any individual species coordinate or splitting sub-cases.
+
+\subsection{Exact Integer AM--GM Slice Shifting in Cone 3}
+
+In $\mathcal{C}_3$, $6{,}326$ of the $6{,}348$ flux slices satisfy~\eqref{eq:psatz-id} directly with $k_L \le 2$. Exactly $22$ boundary slices ($11$ base slices listed in Table~\ref{tab:amgm-slices} together with their $11$ $\sigma$-images) contain negative $h$-monomials not divisible by $KS_1 FS_1$. Each such monomial $-c\,\ell^L h^\alpha$ ($c \in \Z_{>0}$) sits at the exact midpoint $2L = (L+\delta) + (L-\delta)$ of two neighboring donor slices $L+\delta$ and $L-\delta$ (both disjoint from the $22$ failing slices) that possess large positive coefficients $c_+, c_- \in \Z_{>0}$ on the exact same concentration monomial $h^\alpha$.
+
+Using pure integer arithmetic (zero floating-point operations), we define
+\[
+  a_e := \max\!\left(1,\; \left\lceil \frac{c\,\lfloor\sqrt{c_+}\rfloor}{2\,\lfloor\sqrt{c_-}\rfloor} \right\rceil\right),
+  \qquad
+  b_e := \left\lceil \frac{c^2}{4 a_e} \right\rceil,
+\]
+which guarantees $a_e, b_e, c \in \Z_{>0}$ and $4 a_e b_e \ge c^2$. Across all $22$ failing slices, this yields exactly $2{,}658$ nonnegative integer AM--GM trinomials (integer AM--GM certificates)
+\[
+  S_e(h,\ell) = \big(a_e \ell^{L+\delta} - c_e \ell^L + b_e \ell^{L-\delta}\big) h^{\alpha_e} \ge 0
+  \qquad \forall\,(h,\ell) \in \R_{>0}^9 \times \R_{\ge 0}^6,
+\]
+whose nonnegativity over any linearly ordered field without square roots is formally proved as \texttt{amgm\_slice\_shift\_sound} in \texttt{HurwitzHopf.lean} by splitting on $\ell^{L+\delta} \ge 0$ using the midpoint relation $(\ell^L)^2 = \ell^{L+\delta}\ell^{L-\delta}$: whenever $\ell^{L+\delta} > 0$, multiplying by $4a\ell^{L+\delta} > 0$ gives
+\[
+  4a\ell^{L+\delta}\big(a\ell^{L+\delta} - c\ell^L + b\ell^{L-\delta}\big)
+  = \big(2a\ell^{L+\delta} - c\ell^L\big)^2 + (4ab - c^2)(\ell^L)^2 \ge 0,
+\]
+hence $a\ell^{L+\delta} - c\ell^L + b\ell^{L-\delta} \ge 0$ (specifically, $2{,}068$ of the $2{,}658$ certificates satisfy the strict inequality $4a_e b_e > c_e^2$ with a strictly positive residual term $(4a_e b_e - c_e^2)(\ell^L)^2$, while $590$ achieve equality $4a_e b_e = c_e^2$); in the degenerate boundary case $\ell^{L+\delta} = 0$, the midpoint relation $(\ell^L)^2 = \ell^{L+\delta}\ell^{L-\delta} = 0$ forces $\ell^L = 0$, so $S_e(h,\ell) = b_e \ell^{L-\delta} h^{\alpha_e} \ge 0$ (since $a_e > 0$ and $4a_e b_e \ge c_e^2 \ge 0$ imply $b_e \ge 0$).
+
+Critically, subtracting $\sum_{e=1}^{2658} S_e(h,\ell)$ globally from $\det(H_5)$ modifies exactly $64$ distinct slices ($22$ repaired slices plus $42$ distinct donor slices) with \emph{zero double-counting}: every reserve $a_e$ and $b_e$ is permanently deducted from its donor slice before certifying all $64$ touched slices (and all $6{,}348$ slices globally). Moreover, every touched slice satisfies $L_3+L_4+L_5+L_6 \ge 7$, so \emph{zero $\mathcal{N}_4$ slices are touched}. All $6{,}348$ shifted slices $\det(H_5)'[L]$ in $\mathcal{C}_3$ then satisfy~\eqref{eq:psatz-id} with multiplier exponent $k_L \le 2$ and zero negative terms (yielding strict positivity $\det(H_5)(h,\ell) > 0$ via the aggregate certificate and its $10$ surviving untouched $\mathcal{N}_4$ core slices), as summarized in Table~\ref{tab:4cones}.
+
+\begin{table}[htbp]
+\centering
+\caption{The $11$ base boundary slices (forming $22$ slices with their $\sigma$-images; the $\sigma$-image $(3,4,4,0,4,0)$ of $(4,3,4,0,4,0)$ uses shift $\delta=(1,0,0,0,-1,0)$) in Cone~3 repaired by exact integer AM--GM slice shifting.}
+\label{tab:amgm-slices}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{\quad}lcc@{}}
+\toprule
+Base slice $(L_1,\dots,L_6)$ & Shift $\delta$ & $\sum_{q=3}^6 L_q$ & Base slice $(L_1,\dots,L_6)$ & Shift $\delta$ & $\sum_{q=3}^6 L_q$ \\
+\midrule
+$(3,4,5,0,3,0)$ & $(1,-1,0,0,0,0)$ & $8$ & $(3,1,4,2,5,0)$ & $(1,-1,0,0,0,0)$ & $11$ \\
+$(3,3,5,0,4,0)$ & $(1,-1,0,0,0,0)$ & $9$ & $(2,2,5,1,4,1)$ & $(1,-1,0,0,0,0)$ & $11$ \\
+$(4,3,4,0,4,0)$ & $(0,1,-1,0,0,0)$ & $8$ & $(2,1,5,2,4,1)$ & $(1,-1,0,0,0,0)$ & $12$ \\
+$(3,2,5,1,4,0)$ & $(1,-1,0,0,0,0)$ & $10$ & $(2,1,4,2,5,1)$ & $(1,-1,0,0,0,0)$ & $12$ \\
+$(3,1,5,2,4,0)$ & $(1,-1,0,0,0,0)$ & $11$ & $(1,1,5,2,4,2)$ & $(1,-1,0,0,0,0)$ & $13$ \\
+$(3,2,4,1,5,0)$ & $(1,-1,0,0,0,0)$ & $10$ & \multicolumn{3}{@{}l}{\emph{Plus $11$ $\sigma$-symmetric images ($22$ slices total)}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete 4-cone certification summary for $\det(H_5)$ across all $6{,}348$ flux slices per cone ($25{,}392$ explicit slice certifications in C++17 \texttt{--mode full}).}
+\label{tab:4cones}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Cone & $D$ terms & $a_5$ max $k$ & Slices certified & $k=0$ & $k=1$ & $k=2$ & AM--GM cert. \\
+\midrule
+Cone 1a ($\mathcal{C}_{1a}$) & $0$ & $0$ & $6{,}348 / 6{,}348$ & $6{,}348$ & $0$ & $0$ & $0$ \\
+Cone 1b ($\mathcal{C}_{1b}$) & $0$ & $0$ & $6{,}348 / 6{,}348$ & $6{,}348$ & $0$ & $0$ & $0$ \\
+Cone 2 ($\mathcal{C}_2$) & $7$ & $1$ & $6{,}348 / 6{,}348$ & $5{,}345$ & $252$ & $751$ & $0$ \\
+Cone 3 ($\mathcal{C}_3$) & $9$ & $1$ & $6{,}348 / 6{,}348$ & $4{,}354$ & $482$ & $1{,}512$ & $2{,}658$ ($64$ slices) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Four-Layer Verification Architecture}\label{sec:verify}
+
+The release bundle is verified by a read-only clean-room script (\texttt{verify\_all.sh}) enforcing five sequential gates with strict manifest inventory and continuity checks:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Layer 1 --- Pure Zero-Mathlib Lean~4.36.0 across three independent proof kernels in four runs.}
+  Four standalone Lean modules (\texttt{OrderedField.lean}, \texttt{LinearConeCover.\allowbreak lean}, \texttt{HurwitzHopf.lean}, and \texttt{NetworkSpec.\allowbreak lean}; $2{,}452$ total lines including the root module, $38$ named exported declarations listed in Table~\ref{tab:lean-theorems}, \texttt{packages = []}, \texttt{autoImplicit = false}, \texttt{warningAsError = true}, zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or \texttt{Float}, with all axiom dependencies contained in \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}) are checked sequentially by:
+  (1)~\texttt{lake --wfail build MapkHopfCert},
+  (2)~\texttt{leanchecker --fresh -v MapkHopfCert},
+  (3)~\texttt{nanoda\_bin} ($2{,}024$ declarations checked with zero errors), and
+  (4)~\texttt{con-ron --verified --jobs=2} ($1{,}842$ top-level declarations accepted; exact difference $182 = 96$ constructors $+$ $82$ recursors $+$ $4$ quotient primitives).
+  The theorem \texttt{theorem4\_global\_no\_pure\_imag\_eigenvalues} is a \emph{conditional bridge} taking arbitrary coefficient functions $a_1,\dots,a_6$ and assuming $\sigma$-invariance, the $a_6$ factorization, global $H_3,H_4>0$, and four-cone $H_5>0$ on $\atilde(h)\ge 0$.
+
+  \item \textbf{Layer 2 --- Zero-float exact verifiers (primary C++17 full sweep + secondary Python cross-checker).}
+  \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \texttt{verifiers/verify\_mapk\_cpp.cpp} (primary verifier): standalone zero-dependency C++17 exact 128-bit integer verifier (zero floats, zero bare asserts, runtime 6-bit exponent carry guards and runtime 128-bit accumulation overflow guards, built directly from $(N,B,E)$ via exact Bareiss Cauchy--Binet minors) checking exact term-by-term equality against an embedded 25-term \texttt{a6Tilde} table mirroring \texttt{NetworkSpec.lean}; full $25{,}392$-slice sweep under \texttt{-O3 -Wall -Wextra -Werror}; fast mode under both \texttt{-O3} and ASan/UBSan (\texttt{-O1}, address/undefined-behavior sanitizers, non-recoverable). In \texttt{--mode fast}, both builds agree bit-identically with empty stderr; in \texttt{--mode full}, \texttt{-O3} computes the exact raw $\det(H_5)$ expansion and emits its monomial counts ($6{,}348$ slices, $322{,}804{,}090$ monomials, $670{,}974$ negative) and certifies \textbf{100\% of global $H_2,H_3,H_4,K_4$ positivity} and \textbf{100\% of all $25{,}392$ cone slices} ($6{,}348$ slices in each of the four cones), matching the archived JSON receipt byte-for-byte.
+    \item \texttt{verifiers/verify\_mapk\_python.py} (secondary cross-checker): pure Python standard-library verifier using arbitrary-precision \texttt{int} and \texttt{fractions.Fraction} with a backward demand-driven sparse slicing engine. It independently checks:
+    (a)~live symbolic parsing and expansion of \texttt{def a6Tilde} directly from \texttt{lean/MapkHopfCert/NetworkSpec.lean} against the Cauchy--Binet extracted $\atilde(h)$ (matching C++17's canonical SHA-256 digest);
+    (b)~$25/25$ exact rational $9\times 9$ mass-action ODE Jacobian characteristic polynomials via Faddeev--LeVerrier covering all $16$ reversibility subnetworks;
+    (c)~\textbf{3-prime 61-bit modular evaluation cross-checks} ($\bmod\, p$ for three distinct 61-bit primes $2^{61}-1$, $2^{61}-31$, and $2^{61}-45$) verifying at selected evaluation points across raw coordinates and all four cones that all $6{,}348$ slices are non-empty and that their weighted sum agrees with $\det(H_5)$ (as well as $H_4$ and $K_4$) computed directly from the $9\times 9$ Jacobian;
+    (d)~exact $\mathcal{N}_4$ minor counts ($H_2=4, H_3=7, H_4=9, K_4=10$, zero negative terms);
+    (e)~$100\%$ of the $2{,}658$ nonnegative integer AM--GM trinomials; and
+    (f)~$184/25{,}392$ exact rational $\det(H_5)$ slices ($40$ $\mathcal{N}_4$ boundary slices $=100\%$, $64$ Cone-3 AM--GM-touched slices $=100\%$, and $80$ deterministic low-reversibility spot slices, $20$ per cone), matching C++17 \emph{bit-for-bit} on every canonical SHA-256 polynomial digest.
+    Both verifiers share the same underlying Hurwitz recursions, exponent packing, hard-coded 22-slice Cone-3 failure list, and AM--GM reserve formula; full $25{,}392$-slice coverage and global $H_2,\dots,K_4$ sign-definiteness rest on the C++17 verifier (full sweep under \texttt{-O3}; fast mode under both \texttt{-O3} and ASan/UBSan) backed by the Python multi-prime Jacobian evaluation cross-checks.
+  \end{itemize}
+
+  \item \textbf{Layer 3 --- Adversarial tamper, receipt-gate, manifest security, and hygiene suite.}
+  The script \texttt{audit/\allowbreak tamper\_\allowbreak suite.py} executes $71$ diagnostic-matched controls ($12$ positive, $59$ negative; zero bare asserts, safe under \texttt{python3 -O}), including real mutated-network, mutated Lean \texttt{a6Tilde}, and AM--GM failure executions across Python and ASan/UBSan C++17, real Layer~2 receipt-gate acceptance and tamper-rejection checks via \texttt{verify\_all.sh --check-receipts-only} (catching mutated \texttt{certified} flags, mutated $\mathcal{N}_4$ slice counts, and mutated \texttt{raw\_h5\_monomials}), strict axiom, NDJSON, and kernel-count parser rejections, manifest inventory, symlink, FIFO, permission, size-boundary, and anchor checks, and deep text plus decompressed PDF Flate-stream and \texttt{/ToUnicode} hygiene scans using SHA-256 token-hash matching.
+
+  \item \textbf{Layer 4 --- Deterministic PDF reproducibility.}
+  This manuscript compiles bit-identically across two clean Tectonic runs (\texttt{TZ=UTC SOURCE\_DATE\_EPOCH=1798329600}) with zero warnings and zero overfull or underfull boxes.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the $38$ named exported Lean~4.36.0 declarations in \texttt{MapkHopfCert} verified across three independent proof kernels (\texttt{lake}, \texttt{leanchecker}, \texttt{nanoda\_bin}, \texttt{con-ron}).}
+\label{tab:lean-theorems}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{10.6cm}@{}}
+\toprule
+Module & Count & Exported declarations \\
+\midrule
+\texttt{OrderedField.lean} & $1$ & \texttt{ratq\_ordered\_field\_witness} (constructive exact-rational ordered-field consistency witness \texttt{RatQ}). \\[2pt]
+\texttt{LinearConeCover.\allowbreak lean} & $8$ & \texttt{sigmaH\_involutive}, \texttt{sigmaH\_preserves\_pos}, \texttt{four\_cones\_cover\_pos\_orthant}, \texttt{cone\_symmetry\_reduction}, \texttt{cone1a\_param\_sound}, \texttt{cone1b\_param\_sound}, \texttt{cone2\_param\_sound}, \texttt{cone3\_param\_sound}. \\[2pt]
+\texttt{HurwitzHopf.lean} & $14$ & \texttt{pure\_imag\_factor\_H2}, \texttt{pure\_imag\_factor\_H3}, \texttt{pure\_imag\_factor\_M4}, \texttt{pure\_imag\_factor\_H4}, \texttt{pure\_imag\_factor\_K4}, \texttt{pure\_imag\_factor\_H5\_zero}, \texttt{no\_pure\_imag\_root\_of\_hurwitz}, \texttt{no\_zero\_hopf\_of\_hurwitz}, \texttt{amgm\_square\_nonneg}, \texttt{amgm\_slice\_shift\_sound}, \texttt{psatz\_nonneg\_of\_identity}, \texttt{psatz\_pos\_of\_strict\_remainder}, \texttt{sum\_slices\_strict\_pos}, \texttt{amgm\_psatz\_total\_strict\_pos}. \\[2pt]
+\texttt{NetworkSpec.\allowbreak lean} & $15$ & \texttt{network\_stoich\_kernel\_NE\_zero}, \texttt{network\_conservation\_WN\_zero}, \texttt{network\_E\_nonneg}, \texttt{permSp\_invol}, \texttt{permRx\_invol}, \texttt{permRay\_invol}, \texttt{network\_involution\_N\_equiv}, \texttt{network\_involution\_B\_equiv}, \texttt{network\_involution\_E\_equiv}, \texttt{reactionFlux\_involution\_equiv}, \texttt{jacobian\_involution\_conjugacy}, \texttt{a6\_flux\_factor\_pos}, \texttt{a6\_flux\_factor\_involution}, \texttt{a6\_tilde\_cone1a\_pos}, \texttt{theorem4\_global\_no\_pure\_imag\_eigenvalues} (conditional bridge). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Authorship and AI Assistance Disclosure}
+
+Anders Houlberg (Ainders Math Lab, Copenhagen, Denmark; ORCID \texttt{0009-0001-5943-3957}) is the sole human author responsible for research direction, problem selection, verification governance, and final approval of this release. Frontier AI systems developed by Google, OpenAI, and Anthropic assisted in mathematical proof exploration, Lean~4 formalization, verifier engineering, and manuscript drafting. All mathematical claims are backed by the independent kernel-checked proofs and reproducible exact verifiers accompanying this release.
+
+\begin{thebibliography}{14}
+
+\bibitem{Clarke1980}
+B.~L. Clarke.
+\newblock Stability of complex reaction networks.
+\newblock In I.~Prigogine and S.~A. Rice, editors, \emph{Advances in Chemical Physics}, volume~43, pages~1--215. John Wiley \& Sons, 1980. \texttt{doi:10.1002/9780470142622.ch1}.
+
+\bibitem{CFM2020}
+C.~Conradi, E.~Feliu, and M.~Mincheva.
+\newblock On the existence of Hopf bifurcations in the sequential and distributive double phosphorylation cycle.
+\newblock \emph{Math. Biosci. Eng.}, 17(1):494--513, 2020.
+
+\bibitem{CMS2019}
+C.~Conradi, M.~Mincheva, and A.~Shiu.
+\newblock Emergence of oscillations in a mixed-mechanism phosphorylation system.
+\newblock \emph{Bull. Math. Biol.}, 81(6):1829--1852, 2019.
+
+\bibitem{ElKahouiWeber2000}
+M.~El~Kahoui and A.~Weber.
+\newblock Deciding Hopf bifurcations by quantifier elimination in a software-component architecture.
+\newblock \emph{J. Symbolic Comput.}, 30(2):161--179, 2000.
+
+\bibitem{Errami2015}
+H.~Errami, M.~Eiswirth, D.~Grigoriev, W.~M. Seiler, T.~Sturm, and A.~Weber.
+\newblock Detection of Hopf bifurcations in chemical reaction networks using convex coordinates.
+\newblock \emph{J. Comput. Phys.}, 291:279--302, 2015.
+
+\bibitem{Feinberg2019}
+M.~Feinberg.
+\newblock \emph{Foundations of Chemical Reaction Network Theory}.
+\newblock Springer, 2019.
+
+\bibitem{FeliuKaihnsa2026}
+E.~Feliu and N.~Kaihnsa.
+\newblock Network reduction and absence of Hopf bifurcations in dual phosphorylation networks with three intermediates.
+\newblock \emph{Studies in Applied Mathematics}, 157(3):e70268, 2026. Preprint \texttt{arXiv:2405.16179}.
+
+\bibitem{FKWY2022}
+E.~Feliu, N.~Kaihnsa, T.~de~Wolff, and O.~Y\"{u}r\"{u}k.
+\newblock The kinetic space of multistationarity in dual phosphorylation.
+\newblock \emph{J. Dyn. Diff. Equat.}, 34:825--852, 2022.
+
+\bibitem{HellRendall2015}
+J.~Hell and A.~D. Rendall.
+\newblock A proof of bistability for the dual futile cycle.
+\newblock \emph{Nonlinear Anal. Real World Appl.}, 24:175--189, 2015.
+
+\bibitem{Liu1994}
+W.~M. Liu.
+\newblock Criterion of Hopf bifurcations without using eigenvalues.
+\newblock \emph{J. Math. Anal. Appl.}, 182(1):250--256, 1994.
+
+\bibitem{Markevich2004}
+N.~I. Markevich, J.~B. Hoek, and B.~N. Kholodenko.
+\newblock Signaling switches and bistability arising from multisite phosphorylation in protein kinase cascades.
+\newblock \emph{J. Cell Biol.}, 164(3):353--359, 2004.
+
+\bibitem{SuwanmajoKrishnan2015}
+T.~Suwanmajo and J.~Krishnan.
+\newblock Mixed mechanisms of multi-site phosphorylation.
+\newblock \emph{J. R. Soc. Interface}, 12(107):20141405, 2015.
+
+\bibitem{Vassena2026}
+N.~Vassena.
+\newblock Sequential and distributive dual futile cycle: Hopf bifurcation can occur under parameter-rich kinetics but cannot occur under mass action kinetics.
+\newblock Preprint \texttt{arXiv:2608.27081} (v1 August~27, 2026; v2 September~14, 2026).
+
+\bibitem{WangSontag2008}
+L.~Wang and E.~D. Sontag.
+\newblock On the number of steady states in a multiple futile cycle.
+\newblock \emph{J. Math. Biol.}, 57(1):29--52, 2008.
+
+\end{thebibliography}
+
+\end{document}

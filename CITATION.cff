@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you cite this formalization, exact verifier suite, or manuscript, please use the metadata below."
+title: "Machine-Checked Exact-Integer and Lean 4 Certification of Absence of Hopf Bifurcations in the Four-Intermediate Dual Phosphorylation Network"
+type: software
+authors:
+  - family-names: "Houlberg"
+    given-names: "Anders"
+    orcid: "https://orcid.org/0009-0001-5943-3957"
+    email: "anders@ainders.dk"
+    affiliation: "Ainders Math Lab, Copenhagen, Denmark"
+license: MIT
+date-released: "2026-12-27"
+references:
+  - type: article
+    title: "Sequential and distributive dual futile cycle: Hopf bifurcation can occur under parameter-rich kinetics but cannot occur under mass action kinetics"
+    authors:
+      - family-names: "Vassena"
+        given-names: "Nicola"
+        orcid: "https://orcid.org/0000-0001-5411-4976"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2608.27081"
+  - type: article
+    title: "Network reduction and absence of Hopf bifurcations in dual phosphorylation networks with three intermediates"
+    authors:
+      - family-names: "Feliu"
+        given-names: "Elisenda"
+      - family-names: "Kaihnsa"
+        given-names: "Nidhi"
+    journal: "Studies in Applied Mathematics"
+    volume: 157
+    issue: 3
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2405.16179"
+keywords:
+  - dual phosphorylation
+  - MAPK signaling
+  - Hopf bifurcation
+  - Hurwitz determinants
+  - Positivstellensatz
+  - AM-GM certificate
+  - chemical reaction networks
+  - Lean 4
